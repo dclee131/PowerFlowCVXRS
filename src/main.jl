@@ -608,7 +608,7 @@ function cvxrs(network_data,option,target_network_data=nothing,phase_shift=false
     @constraint(m_cvx,pg_opt+alpha0.*deltaᵘ+slack_pg.<=pg_max)
     @constraint(m_cvx,pg_opt+alpha0.*deltaˡ-slack_pg.>=pg_min)
 
-    zeta=sqrt.(sum((Cl[idx_pvs,:]*Diagonal(power_factor)*Matrix(cholesky(Σ0).U)).^2,dims=2))
+    zeta=sqrt.(sum((Cl[idx_pvs,:]*Diagonal(power_factor)*Matrix(cholesky(Σ0).L)).^2,dims=2))
     @constraint(m_cvx,M_ineq_minus*[zeros(num_bus); Cg*qg_max-Cl*ql_opt; ψᵘ_vvcos; ψᵘ_vvsin; ψᵘ_vv]+M_ineq_plus*[zeros(num_bus); Cg*qg_max-Cl*ql0; ψˡ_vvcos; ψˡ_vvsin; ψˡ_vv]-slack_qg-zeta.*γ_opt.>=0)
     @constraint(m_cvx,M_ineq_plus*[zeros(num_bus); Cg*qg_min-Cl*ql_opt; ψᵘ_vvcos; ψᵘ_vvsin; ψᵘ_vv]+M_ineq_minus*[zeros(num_bus); Cg*qg_min-Cl*ql0; ψˡ_vvcos; ψˡ_vvsin; ψˡ_vv]+slack_qg+zeta.*γ_opt.<=0)
 
@@ -617,7 +617,7 @@ function cvxrs(network_data,option,target_network_data=nothing,phase_shift=false
     @constraint(m_cvx,p_line_frᵘ.^2+q_line_frᵘ.^2+slack_line.<=s_line_max.^2);
     @constraint(m_cvx,p_line_toᵘ.^2+q_line_toᵘ.^2+slack_line.<=s_line_max.^2);
 
-    xi=sqrt.(sum((K[:,1:2*num_bus]*[Cl; Cl*Diagonal(power_factor)]*cholesky(Σ0).U).^2,dims=2))
+    xi=sqrt.(sum((K[:,1:2*num_bus]*[Cl; Cl*Diagonal(power_factor)]*cholesky(Σ0).L).^2,dims=2))
     #print(power_factor)
     @constraint(m_cvx,K_plus*[gᵘ_pinj; -Cl*ql_opt; gᵘ_vvcos; gᵘ_vvsin; gᵘ_vv]+K_minus*[gˡ_pinj; -Cl*ql_opt; gˡ_vvcos; gˡ_vvsin; gˡ_vv]+xi.*γ_opt.<=[φᵘ; vᵘ[idx_pq]; deltaᵘ; -φˡ; -vˡ[idx_pq]; -deltaˡ])
 
